@@ -1,0 +1,2497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UPSC Daily Digest Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ── Reset & Base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  :root {
+    --navy:   #0D1B3E;
+    --navy2:  #162554;
+    --navy3:  #1E3270;
+    --saffron:#FF9933;
+    --saffron2:#FFAD5C;
+    --gold:   #E8A020;
+    --cream:  #FEF8F0;
+    --white:  #FFFFFF;
+    --text:   #0D1B3E;
+    --muted:  #6B7B99;
+    --border: rgba(13,27,62,0.12);
+    --card:   #FFFFFF;
+    --surface:#F4F6FB;
+    --success:#1A7F4B;
+    --danger: #C0392B;
+    --shadow: 0 4px 24px rgba(13,27,62,0.08);
+    --shadow-lg: 0 12px 48px rgba(13,27,62,0.16);
+    --radius: 14px;
+    --radius-sm: 8px;
+    font-size: 16px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--surface);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--surface); }
+  ::-webkit-scrollbar-thumb { background: var(--navy3); border-radius: 99px; }
+
+  /* ── Utility ── */
+  .hidden { display: none !important; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+  /* ══════════════════════════════════════════
+     LOGIN PAGE
+  ══════════════════════════════════════════ */
+  #login-page {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+  }
+
+  /* Left panel — branding */
+  .login-left {
+    background: var(--navy);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 56px 64px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .login-left::before {
+    content: '';
+    position: absolute;
+    top: -120px; right: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(255,153,51,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .login-left::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: -60px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(255,153,51,0.1) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .brand-logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .brand-emblem {
+    width: 48px; height: 48px;
+    background: var(--saffron);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 22px;
+    color: var(--navy);
+    flex-shrink: 0;
+  }
+
+  .brand-name {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--white);
+    line-height: 1.2;
+  }
+
+  .brand-name span { color: var(--saffron); display: block; font-size: 11px; font-weight: 400; font-family: 'DM Sans', sans-serif; letter-spacing: 3px; text-transform: uppercase; margin-top: 2px; }
+
+  .login-hero-text {
+    position: relative; z-index: 1;
+  }
+
+  .login-hero-text h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 4vw, 52px);
+    font-weight: 900;
+    color: var(--white);
+    line-height: 1.1;
+    margin-bottom: 20px;
+  }
+
+  .login-hero-text h1 em {
+    color: var(--saffron);
+    font-style: normal;
+  }
+
+  .login-hero-text p {
+    color: rgba(255,255,255,0.6);
+    font-size: 15px;
+    line-height: 1.7;
+    max-width: 360px;
+  }
+
+  .login-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    position: relative; z-index: 1;
+  }
+
+  .login-stat {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+  }
+
+  .login-stat .val {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--saffron);
+  }
+
+  .login-stat .lbl {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    margin-top: 4px;
+    line-height: 1.3;
+  }
+
+  /* Right panel — form */
+  .login-right {
+    background: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px;
+  }
+
+  .login-form-wrap {
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .login-form-wrap h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 6px;
+  }
+
+  .login-form-wrap p.sub {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 36px;
+  }
+
+  .tabs {
+    display: flex;
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    padding: 4px;
+    margin-bottom: 28px;
+    gap: 4px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 9px;
+    border: none;
+    background: transparent;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .tab-btn.active {
+    background: var(--white);
+    color: var(--navy);
+    box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+  }
+
+  .form-group {
+    margin-bottom: 18px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--navy);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .form-group input {
+    width: 100%;
+    padding: 13px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    background: var(--white);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+
+  .form-group input:focus {
+    border-color: var(--navy);
+    box-shadow: 0 0 0 3px rgba(13,27,62,0.08);
+  }
+
+  .form-group input::placeholder { color: #B0B8CC; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .check-row input[type="checkbox"] {
+    width: 16px; height: 16px;
+    accent-color: var(--navy);
+    cursor: pointer;
+  }
+
+  .check-row label { font-size: 13px; color: var(--muted); cursor: pointer; }
+  .check-row a { color: var(--navy); text-decoration: underline; }
+
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    background: var(--navy);
+    color: var(--white);
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 40%, rgba(255,153,51,0.15));
+    pointer-events: none;
+  }
+
+  .btn-primary:hover {
+    background: var(--navy3);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(13,27,62,0.25);
+  }
+
+  .btn-primary:active { transform: translateY(0); }
+
+  .divider {
+    display: flex; align-items: center; gap: 12px;
+    margin: 20px 0;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .social-login {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .btn-social {
+    padding: 11px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--white);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+
+  .btn-social:hover { border-color: var(--navy); background: var(--surface); }
+
+  .error-msg {
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--danger);
+    margin-bottom: 16px;
+    display: none;
+  }
+
+  .error-msg.show { display: block; }
+
+  /* ══════════════════════════════════════════
+     DASHBOARD LAYOUT
+  ══════════════════════════════════════════ */
+  #dashboard { display: none; min-height: 100vh; }
+  #dashboard.visible { display: flex; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 260px;
+    flex-shrink: 0;
+    background: var(--navy);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s;
+  }
+
+  .sidebar-logo {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .sidebar-logo .brand-emblem { width: 38px; height: 38px; font-size: 18px; border-radius: 9px; }
+  .sidebar-logo .brand-name { font-size: 15px; }
+
+  .sidebar-nav {
+    flex: 1;
+    padding: 16px 12px;
+    overflow-y: auto;
+  }
+
+  .nav-section-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.3);
+    padding: 12px 12px 6px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    color: rgba(255,255,255,0.55);
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: all 0.18s;
+    margin-bottom: 2px;
+    border: none;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .nav-item:hover { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.9); }
+
+  .nav-item.active {
+    background: rgba(255,153,51,0.18);
+    color: var(--saffron);
+  }
+
+  .nav-item .nav-icon {
+    width: 18px; height: 18px;
+    flex-shrink: 0;
+    opacity: 0.8;
+  }
+
+  .nav-badge {
+    margin-left: auto;
+    background: var(--saffron);
+    color: var(--navy);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 99px;
+  }
+
+  .sidebar-footer {
+    padding: 16px 12px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .user-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .user-card:hover { background: rgba(255,255,255,0.06); }
+
+  .user-avatar {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--saffron), var(--gold));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--navy);
+    flex-shrink: 0;
+  }
+
+  .user-info { flex: 1; min-width: 0; }
+  .user-name { font-size: 13px; font-weight: 600; color: var(--white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-role { font-size: 11px; color: rgba(255,255,255,0.4); }
+
+  /* Main content */
+  .main-content {
+    flex: 1;
+    margin-left: 260px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* Top bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(244,246,251,0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .topbar-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--navy);
+    flex: 1;
+  }
+
+  .topbar-date {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .topbar-actions { display: flex; gap: 10px; align-items: center; }
+
+  .btn-sm {
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+  }
+
+  .btn-sm.primary {
+    background: var(--navy);
+    color: var(--white);
+  }
+
+  .btn-sm.primary:hover { background: var(--navy3); }
+
+  .btn-sm.outline {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--navy);
+  }
+
+  .btn-sm.outline:hover { border-color: var(--navy); background: var(--white); }
+
+  .btn-sm.saffron {
+    background: var(--saffron);
+    color: var(--navy);
+    font-weight: 700;
+  }
+
+  .btn-sm.saffron:hover { background: var(--saffron2); }
+
+  .notif-btn {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--white);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    transition: all 0.2s;
+  }
+
+  .notif-btn:hover { border-color: var(--navy); }
+
+  .notif-dot {
+    position: absolute;
+    top: 6px; right: 6px;
+    width: 7px; height: 7px;
+    background: var(--saffron);
+    border-radius: 50%;
+    border: 1.5px solid var(--surface);
+  }
+
+  /* Page sections */
+  .page-section {
+    padding: 28px 32px 48px;
+    flex: 1;
+    display: none;
+  }
+
+  .page-section.active { display: block; }
+
+  /* Section heading */
+  .section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .section-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  .section-header p {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .card-pad { padding: 24px; }
+  .card-hd {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-hd h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  /* ── Stats grid ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 22px 20px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .stat-card.c1::before { background: var(--navy); }
+  .stat-card.c2::before { background: var(--saffron); }
+  .stat-card.c3::before { background: var(--success); }
+  .stat-card.c4::before { background: #8B5CF6; }
+
+  .stat-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 8px; }
+  .stat-value { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; color: var(--navy); line-height: 1; }
+  .stat-sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+  .stat-icon {
+    position: absolute;
+    top: 18px; right: 18px;
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+
+  .stat-card.c1 .stat-icon { background: rgba(13,27,62,0.07); }
+  .stat-card.c2 .stat-icon { background: rgba(255,153,51,0.1); }
+  .stat-card.c3 .stat-icon { background: rgba(26,127,75,0.1); }
+  .stat-card.c4 .stat-icon { background: rgba(139,92,246,0.1); }
+
+  /* ── Main grid ── */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+  }
+
+  .left-col { display: flex; flex-direction: column; gap: 20px; }
+  .right-col { display: flex; flex-direction: column; gap: 20px; }
+
+  /* ── Generate digest card ── */
+  .generate-card {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy3) 100%);
+    border-radius: var(--radius);
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .generate-card::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(255,153,51,0.2) 0%, transparent 70%);
+  }
+
+  .generate-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 8px;
+    position: relative;
+  }
+
+  .generate-card p {
+    color: rgba(255,255,255,0.6);
+    font-size: 13px;
+    margin-bottom: 22px;
+    position: relative;
+    max-width: 400px;
+  }
+
+  .generate-actions { display: flex; gap: 12px; position: relative; flex-wrap: wrap; }
+
+  .btn-generate {
+    padding: 12px 28px;
+    background: var(--saffron);
+    color: var(--navy);
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .btn-generate:hover { background: var(--saffron2); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(255,153,51,0.4); }
+
+  .btn-generate:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  .btn-outline-white {
+    padding: 12px 22px;
+    background: transparent;
+    color: rgba(255,255,255,0.8);
+    border: 1.5px solid rgba(255,255,255,0.25);
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-outline-white:hover { border-color: rgba(255,255,255,0.6); color: var(--white); }
+
+  /* Automation status */
+  .automation-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(26,127,75,0.15);
+    border: 1px solid rgba(26,127,75,0.25);
+    border-radius: 99px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #1A7F4B;
+    margin-bottom: 16px;
+  }
+
+  .pulse {
+    width: 8px; height: 8px;
+    background: var(--success);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.4); opacity: 0.6; }
+  }
+
+  /* ── Progress bar ── */
+  .progress-bar-wrap { margin: 12px 0; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .progress-track {
+    height: 6px;
+    background: var(--surface);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--navy), var(--saffron));
+    transition: width 0.6s ease;
+  }
+
+  /* ── Recent digests ── */
+  .digest-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .digest-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--white);
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+
+  .digest-item:hover { border-color: var(--navy); box-shadow: var(--shadow); }
+
+  .digest-icon {
+    width: 40px; height: 40px;
+    background: rgba(13,27,62,0.07);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 18px;
+  }
+
+  .digest-info { flex: 1; min-width: 0; }
+  .digest-name { font-size: 13px; font-weight: 600; color: var(--navy); }
+  .digest-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .digest-actions { display: flex; gap: 6px; }
+
+  .icon-btn {
+    width: 30px; height: 30px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--white);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    transition: all 0.15s;
+  }
+
+  .icon-btn:hover { border-color: var(--navy); background: var(--surface); }
+
+  /* ── Schedule card ── */
+  .schedule-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 36px;
+    font-weight: 500;
+    color: var(--navy);
+    margin: 12px 0 4px;
+  }
+
+  .schedule-toggle {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .toggle {
+    position: relative;
+    width: 42px; height: 24px;
+    cursor: pointer;
+  }
+
+  .toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+
+  .toggle-slider {
+    position: absolute;
+    inset: 0;
+    background: #D1D5DB;
+    border-radius: 99px;
+    transition: 0.25s;
+  }
+
+  .toggle-slider::before {
+    content: '';
+    position: absolute;
+    width: 18px; height: 18px;
+    left: 3px; bottom: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: 0.25s;
+  }
+
+  .toggle input:checked + .toggle-slider { background: var(--success); }
+  .toggle input:checked + .toggle-slider::before { transform: translateX(18px); }
+
+  /* ── Subject bar chart ── */
+  .subject-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .subject-name { font-size: 12px; color: var(--text); width: 110px; flex-shrink: 0; }
+  .bar-track { flex: 1; height: 8px; background: var(--surface); border-radius: 99px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 99px; transition: width 1s ease; }
+  .bar-val { font-size: 11px; font-family: 'DM Mono', monospace; color: var(--muted); width: 28px; text-align: right; flex-shrink: 0; }
+
+  /* ── Quiz section ── */
+  .quiz-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+
+  .quiz-header {
+    background: linear-gradient(135deg, #1E3270 0%, #0D1B3E 100%);
+    padding: 24px;
+    border-radius: var(--radius) var(--radius) 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .quiz-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--white);
+  }
+
+  .quiz-meta { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 4px; }
+
+  .quiz-counter {
+    font-family: 'DM Mono', monospace;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--saffron);
+  }
+
+  .quiz-body { padding: 28px; }
+
+  .quiz-subject-tag {
+    display: inline-block;
+    background: rgba(255,153,51,0.12);
+    border: 1px solid rgba(255,153,51,0.3);
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 99px;
+    margin-bottom: 14px;
+  }
+
+  .quiz-question {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--navy);
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+
+  .quiz-option {
+    padding: 14px 18px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text);
+    transition: all 0.18s;
+    background: var(--white);
+    display: flex; align-items: center; gap: 12px;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .quiz-option .opt-letter {
+    width: 28px; height: 28px;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+    transition: all 0.18s;
+  }
+
+  .quiz-option:hover { border-color: var(--navy); background: var(--surface); }
+  .quiz-option:hover .opt-letter { border-color: var(--navy); color: var(--navy); }
+
+  .quiz-option.selected { border-color: var(--navy); background: rgba(13,27,62,0.04); }
+  .quiz-option.selected .opt-letter { background: var(--navy); color: var(--white); border-color: var(--navy); }
+
+  .quiz-option.correct { border-color: var(--success); background: rgba(26,127,75,0.06); }
+  .quiz-option.correct .opt-letter { background: var(--success); color: var(--white); border-color: var(--success); }
+
+  .quiz-option.wrong { border-color: var(--danger); background: rgba(192,57,43,0.06); }
+  .quiz-option.wrong .opt-letter { background: var(--danger); color: var(--white); border-color: var(--danger); }
+
+  .quiz-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .quiz-explanation {
+    background: rgba(13,27,62,0.04);
+    border-left: 3px solid var(--navy);
+    border-radius: 0 6px 6px 0;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.6;
+    margin-top: 16px;
+    display: none;
+  }
+
+  .quiz-explanation.show { display: block; }
+
+  .quiz-score-strip {
+    display: flex;
+    gap: 20px;
+    padding: 14px 28px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 0 0 var(--radius) var(--radius);
+  }
+
+  .qs-item { text-align: center; }
+  .qs-val { font-family: 'DM Mono', monospace; font-size: 20px; font-weight: 500; color: var(--navy); }
+  .qs-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  /* ── Articles section ── */
+  .articles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+  }
+
+  .article-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+
+  .article-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+
+  .article-card-top {
+    height: 6px;
+  }
+
+  .article-card-body { padding: 18px; }
+
+  .article-subject-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 3px 10px;
+    border-radius: 99px;
+    margin-bottom: 10px;
+  }
+
+  .article-card h4 { font-size: 14px; font-weight: 600; color: var(--navy); line-height: 1.4; margin-bottom: 8px; }
+  .article-card p { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  .article-card-footer {
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .article-source { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .article-score { font-size: 11px; font-weight: 700; color: var(--saffron); }
+
+  .score-pill {
+    background: rgba(255,153,51,0.1);
+    border: 1px solid rgba(255,153,51,0.3);
+    border-radius: 99px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  /* ── Settings ── */
+  .settings-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .setting-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .setting-row:last-child { border-bottom: none; }
+
+  .setting-info h4 { font-size: 14px; font-weight: 600; color: var(--navy); }
+  .setting-info p { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  .time-input {
+    padding: 8px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: 'DM Mono', monospace;
+    color: var(--navy);
+    background: var(--white);
+    outline: none;
+  }
+
+  .time-input:focus { border-color: var(--navy); }
+
+  .select-input {
+    padding: 8px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--navy);
+    background: var(--white);
+    outline: none;
+    cursor: pointer;
+  }
+
+  /* ── Toast ── */
+  #toast-container {
+    position: fixed;
+    bottom: 28px; right: 28px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+  }
+
+  .toast {
+    background: var(--navy);
+    color: var(--white);
+    padding: 14px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: var(--shadow-lg);
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.32,0.72,0,1);
+    max-width: 320px;
+    display: flex; align-items: center; gap: 10px;
+    pointer-events: all;
+  }
+
+  .toast.show { transform: translateX(0); }
+  .toast.success { background: var(--success); }
+  .toast.error { background: var(--danger); }
+
+  /* ── Loader ── */
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: var(--white);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Streaks ── */
+  .streak-grid {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  .streak-day {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .streak-day.done { background: var(--saffron); color: var(--navy); }
+  .streak-day.today { background: var(--navy); color: var(--white); border: 2px solid var(--saffron); }
+  .streak-day.none { background: var(--surface); }
+
+  /* ── Empty state ── */
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--muted);
+  }
+
+  .empty-state .icon { font-size: 40px; margin-bottom: 14px; }
+  .empty-state h4 { font-size: 16px; font-weight: 600; color: var(--navy); margin-bottom: 6px; }
+  .empty-state p { font-size: 13px; line-height: 1.6; }
+
+  /* ── Responsive ── */
+  @media (max-width: 1100px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .main-grid { grid-template-columns: 1fr; }
+    .settings-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 768px) {
+    #login-page { grid-template-columns: 1fr; }
+    .login-left { display: none; }
+    .sidebar { transform: translateX(-260px); }
+    .sidebar.open { transform: translateX(0); }
+    .main-content { margin-left: 0; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .page-section { padding: 20px 16px; }
+    .topbar { padding: 12px 16px; }
+  }
+
+  /* ── Animation entrance ── */
+  .fade-in {
+    animation: fadeInUp 0.4s ease both;
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .stagger-1 { animation-delay: 0.05s; }
+  .stagger-2 { animation-delay: 0.1s; }
+  .stagger-3 { animation-delay: 0.15s; }
+  .stagger-4 { animation-delay: 0.2s; }
+
+  /* Subject colors */
+  .s-polity { background: rgba(13,27,62,0.08); color: var(--navy); }
+  .s-economy { background: rgba(232,160,32,0.12); color: #7A5200; }
+  .s-env { background: rgba(26,127,75,0.1); color: var(--success); }
+  .s-science { background: rgba(139,92,246,0.1); color: #6D28D9; }
+  .s-history { background: rgba(192,57,43,0.1); color: var(--danger); }
+  .s-geo { background: rgba(20,130,150,0.1); color: #0D6E8A; }
+  .s-ir { background: rgba(255,153,51,0.12); color: #C06000; }
+  .s-general { background: rgba(107,123,153,0.1); color: var(--muted); }
+
+  .bar-polity { background: var(--navy); }
+  .bar-economy { background: var(--gold); }
+  .bar-env { background: var(--success); }
+  .bar-science { background: #8B5CF6; }
+  .bar-history { background: var(--danger); }
+  .bar-geo { background: #0D6E8A; }
+  .bar-ir { background: var(--saffron); }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     LOGIN / REGISTER PAGE
+══════════════════════════════════════════ -->
+<div id="login-page">
+  <!-- Left branding panel -->
+  <div class="login-left">
+    <div class="brand-logo">
+      <div class="brand-emblem">U</div>
+      <div class="brand-name">
+        UPSC Digest Pro
+        <span>Daily Intelligence System</span>
+      </div>
+    </div>
+
+    <div class="login-hero-text">
+      <h1>Your daily UPSC<br><em>delivered at dawn.</em></h1>
+      <p>Automated current affairs from PIB, PRS India, Rajya Sabha & InShorts — tagged by subject, scored for relevance, in your inbox every 6 AM.</p>
+    </div>
+
+    <div class="login-stats">
+      <div class="login-stat">
+        <div class="val">48+</div>
+        <div class="lbl">Articles daily</div>
+      </div>
+      <div class="login-stat">
+        <div class="val">10</div>
+        <div class="lbl">UPSC subjects</div>
+      </div>
+      <div class="login-stat">
+        <div class="val">₹0</div>
+        <div class="lbl">Forever free</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right form panel -->
+  <div class="login-right">
+    <div class="login-form-wrap">
+      <h2>Welcome back</h2>
+      <p class="sub">Sign in to your digest account</p>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('login')">Sign In</button>
+        <button class="tab-btn" onclick="switchTab('register')">Create Account</button>
+      </div>
+
+      <div id="error-msg" class="error-msg">Invalid credentials. Please try again.</div>
+
+      <!-- LOGIN FORM -->
+      <div id="login-form">
+        <div class="form-group">
+          <label>Email address</label>
+          <input type="email" id="login-email" placeholder="you@example.com" value="demo@upscdigest.com">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-password" placeholder="••••••••" value="demo1234">
+        </div>
+        <div class="check-row">
+          <input type="checkbox" id="remember" checked>
+          <label for="remember">Keep me signed in</label>
+        </div>
+        <button class="btn-primary" onclick="handleLogin()">Sign In to Dashboard</button>
+        <div class="divider">or continue with</div>
+        <div class="social-login">
+          <button class="btn-social" onclick="handleLogin()">🇬 Google</button>
+          <button class="btn-social" onclick="handleLogin()">🏛 Telegram</button>
+        </div>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div id="register-form" class="hidden">
+        <div class="form-row">
+          <div class="form-group">
+            <label>First name</label>
+            <input type="text" id="reg-fname" placeholder="Arjun">
+          </div>
+          <div class="form-group">
+            <label>Last name</label>
+            <input type="text" id="reg-lname" placeholder="Sharma">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email address</label>
+          <input type="email" id="reg-email" placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+          <label>Telegram ID (for alerts)</label>
+          <input type="text" id="reg-telegram" placeholder="@yourtelegramid">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="reg-password" placeholder="Min. 8 characters">
+        </div>
+        <div class="check-row">
+          <input type="checkbox" id="agree" checked>
+          <label for="agree">I agree to <a href="#">terms of service</a></label>
+        </div>
+        <button class="btn-primary" onclick="handleRegister()">Create Account &amp; Start Automation</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     DASHBOARD
+══════════════════════════════════════════ -->
+<div id="dashboard">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="brand-logo">
+        <div class="brand-emblem">U</div>
+        <div class="brand-name">
+          UPSC Digest Pro
+          <span>Daily Intelligence</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Overview</div>
+
+      <button class="nav-item active" onclick="showSection('home', this)">
+        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M3 12l9-9 9 9M5 10v10h5v-5h4v5h5V10"/></svg>
+        Dashboard
+      </button>
+
+      <button class="nav-item" onclick="showSection('digest', this)">
+        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M9 12h6m-3-3v6M4 6h16M4 10h16M4 14h10M4 18h8"/></svg>
+        Today's Digest
+        <span class="nav-badge" id="new-badge">New</span>
+      </button>
+
+      <button class="nav-item" onclick="showSection('quiz', this)">
+        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Daily Quiz
+      </button>
+
+      <button class="nav-item" onclick="showSection('articles', this)">
+        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10l6 6v8a2 2 0 01-2 2z"/></svg>
+        Article Library
+      </button>
+
+      <div class="nav-section-label">Manage</div>
+
+      <button class="nav-item" onclick="showSection('automation', this)">
+        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Automation
+      </button>
+
+      <button class="nav-item" onclick="showSection('bookmarks', this)">
+        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+        Bookmarks
+      </button>
+
+      <button class="nav-item" onclick="showSection('progress', this)">
+        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6m6 0V9a2 2 0 012-2h2a2 2 0 012 2v10m6 0v-8a2 2 0 00-2-2h-2a2 2 0 00-2 2v8"/></svg>
+        Progress Tracker
+      </button>
+
+      <div class="nav-section-label">Account</div>
+
+      <button class="nav-item" onclick="showSection('settings', this)">
+        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+        Settings
+      </button>
+
+      <button class="nav-item" onclick="logout()" style="color:rgba(192,57,43,0.7)">
+        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Sign Out
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar" id="user-avatar-sidebar">A</div>
+        <div class="user-info">
+          <div class="user-name" id="user-name-sidebar">Arjun Sharma</div>
+          <div class="user-role">UPSC 2026 Aspirant</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <div class="main-content">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-date" id="topbar-date"></div>
+      <div class="topbar-actions">
+        <button class="notif-btn" title="Notifications">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+          <div class="notif-dot"></div>
+        </button>
+        <button class="btn-sm saffron" onclick="generateDigest()">Generate Digest</button>
+      </div>
+    </header>
+
+    <!-- ── HOME SECTION ── -->
+    <section class="page-section active" id="section-home">
+
+      <div class="stats-grid">
+        <div class="stat-card c1 fade-in">
+          <div class="stat-icon">📄</div>
+          <div class="stat-label">Digests generated</div>
+          <div class="stat-value" id="stat-digests">24</div>
+          <div class="stat-sub">Since you joined</div>
+        </div>
+        <div class="stat-card c2 fade-in stagger-1">
+          <div class="stat-icon">🔥</div>
+          <div class="stat-label">Current streak</div>
+          <div class="stat-value" id="stat-streak">7</div>
+          <div class="stat-sub">Days in a row</div>
+        </div>
+        <div class="stat-card c3 fade-in stagger-2">
+          <div class="stat-icon">✅</div>
+          <div class="stat-label">Quiz accuracy</div>
+          <div class="stat-value" id="stat-accuracy">74%</div>
+          <div class="stat-sub">Last 30 quizzes</div>
+        </div>
+        <div class="stat-card c4 fade-in stagger-3">
+          <div class="stat-icon">📚</div>
+          <div class="stat-label">Articles read</div>
+          <div class="stat-value" id="stat-articles">312</div>
+          <div class="stat-sub">Across all digests</div>
+        </div>
+      </div>
+
+      <div class="main-grid">
+        <div class="left-col">
+
+          <!-- Generate card -->
+          <div class="generate-card fade-in">
+            <div class="automation-badge">
+              <div class="pulse"></div>
+              Automation active — next run at 06:00 AM
+            </div>
+            <h3>Generate Today's Digest</h3>
+            <p>Manually trigger a fresh digest right now, or wait for the 6 AM automation to deliver it to your Telegram.</p>
+            <div class="generate-actions">
+              <button class="btn-generate" id="gen-btn" onclick="generateDigest()">
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                Generate Now
+              </button>
+              <button class="btn-outline-white" onclick="showSection('automation', document.querySelector('.nav-item:nth-child(7)'))">Schedule Settings</button>
+            </div>
+            <div id="gen-progress" class="hidden" style="margin-top:18px">
+              <div class="progress-bar-wrap">
+                <div class="progress-label"><span id="gen-status">Initialising scraper...</span><span id="gen-pct">0%</span></div>
+                <div class="progress-track"><div class="progress-fill" id="gen-bar" style="width:0%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent digests -->
+          <div class="card fade-in">
+            <div class="card-hd">
+              <h3>Recent Digests</h3>
+              <button class="btn-sm outline" onclick="showSection('digest', null)">View All</button>
+            </div>
+            <div class="card-pad">
+              <div class="digest-list" id="digest-list">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="right-col">
+
+          <!-- Schedule card -->
+          <div class="card fade-in">
+            <div class="card-hd"><h3>Delivery Schedule</h3></div>
+            <div class="card-pad">
+              <div style="font-size:12px;color:var(--muted)">Daily digest time</div>
+              <div class="schedule-time" id="schedule-time-display">06:00 AM</div>
+              <div style="font-size:12px;color:var(--muted)">Next delivery: <strong id="next-delivery" style="color:var(--navy)">Tomorrow 6:00 AM</strong></div>
+              <div class="schedule-toggle">
+                <label class="toggle">
+                  <input type="checkbox" id="auto-toggle" checked onchange="toggleAutomation(this.checked)">
+                  <div class="toggle-slider"></div>
+                </label>
+                <span style="font-size:13px;color:var(--text);font-weight:500">Automation enabled</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subject coverage -->
+          <div class="card fade-in">
+            <div class="card-hd"><h3>Subject Coverage</h3></div>
+            <div class="card-pad">
+              <div id="subject-bars">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Streak calendar -->
+          <div class="card fade-in">
+            <div class="card-hd"><h3>Reading Streak</h3></div>
+            <div class="card-pad">
+              <div style="font-size:13px;color:var(--muted)">Last 28 days</div>
+              <div class="streak-grid" id="streak-grid"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ── DIGEST SECTION ── -->
+    <section class="page-section" id="section-digest">
+      <div class="section-header">
+        <div>
+          <h2>Today's Digest</h2>
+          <p id="digest-date-label">Loading...</p>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn-sm outline" onclick="downloadPDF()">⬇ Download PDF</button>
+          <button class="btn-sm primary" onclick="generateDigest()">Refresh</button>
+        </div>
+      </div>
+      <div class="articles-grid" id="digest-articles-grid">
+        <div class="card" style="grid-column:1/-1">
+          <div class="empty-state">
+            <div class="icon">📰</div>
+            <h4>No digest yet today</h4>
+            <p>Click "Generate Digest" to fetch today's UPSC-relevant articles from all 4 sources.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── QUIZ SECTION ── -->
+    <section class="page-section" id="section-quiz">
+      <div class="section-header">
+        <div><h2>Daily Quiz</h2><p>10 questions from today's current affairs</p></div>
+        <button class="btn-sm outline" onclick="resetQuiz()">New Quiz</button>
+      </div>
+
+      <div class="main-grid">
+        <div class="left-col">
+          <div class="quiz-card fade-in">
+            <div class="quiz-header">
+              <div>
+                <div class="quiz-title">UPSC Daily MCQ</div>
+                <div class="quiz-meta" id="quiz-topic-meta">Current Affairs — Today</div>
+              </div>
+              <div class="quiz-counter"><span id="q-current">1</span>/<span id="q-total">10</span></div>
+            </div>
+            <div class="quiz-body">
+              <div class="quiz-subject-tag" id="q-subject-tag">Polity</div>
+              <div class="quiz-question" id="q-text">Loading question...</div>
+              <div class="quiz-options" id="q-options"></div>
+              <div class="quiz-explanation" id="q-explanation"></div>
+              <div class="quiz-footer">
+                <div style="font-size:12px;color:var(--muted)" id="q-hint"></div>
+                <div style="display:flex;gap:10px">
+                  <button class="btn-sm outline" id="q-skip-btn" onclick="skipQuestion()">Skip</button>
+                  <button class="btn-sm primary" id="q-next-btn" onclick="nextQuestion()" style="display:none">Next Question</button>
+                </div>
+              </div>
+            </div>
+            <div class="quiz-score-strip">
+              <div class="qs-item"><div class="qs-val" id="q-correct">0</div><div class="qs-lbl">Correct</div></div>
+              <div class="qs-item"><div class="qs-val" id="q-wrong-count">0</div><div class="qs-lbl">Wrong</div></div>
+              <div class="qs-item"><div class="qs-val" id="q-skipped">0</div><div class="qs-lbl">Skipped</div></div>
+              <div class="qs-item"><div class="qs-val" id="q-remaining">9</div><div class="qs-lbl">Remaining</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="right-col">
+          <div class="card fade-in">
+            <div class="card-hd"><h3>Quiz History</h3></div>
+            <div class="card-pad">
+              <div id="quiz-history-list" style="display:flex;flex-direction:column;gap:10px">
+                <!-- populated by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── ARTICLES SECTION ── -->
+    <section class="page-section" id="section-articles">
+      <div class="section-header">
+        <div><h2>Article Library</h2><p>All scraped and tagged articles</p></div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <select class="select-input" id="filter-subject" onchange="filterArticles()">
+            <option value="">All subjects</option>
+            <option>Polity</option>
+            <option>Economy</option>
+            <option>Environment</option>
+            <option>Science</option>
+            <option>History</option>
+            <option>Geography</option>
+            <option>International</option>
+            <option>Schemes</option>
+          </select>
+        </div>
+      </div>
+      <div class="articles-grid" id="articles-grid">
+        <!-- populated by JS -->
+      </div>
+    </section>
+
+    <!-- ── AUTOMATION SECTION ── -->
+    <section class="page-section" id="section-automation">
+      <div class="section-header">
+        <div><h2>Automation Control</h2><p>Configure your daily digest pipeline</p></div>
+      </div>
+
+      <div class="main-grid">
+        <div class="left-col">
+          <div class="card fade-in">
+            <div class="card-hd"><h3>Pipeline Status</h3></div>
+            <div class="card-pad">
+              <div style="display:flex;flex-direction:column;gap:14px" id="pipeline-steps">
+                <!-- populated by JS -->
+              </div>
+            </div>
+          </div>
+
+          <div class="card fade-in">
+            <div class="card-hd"><h3>Source Configuration</h3></div>
+            <div class="card-pad">
+              <div id="source-toggles" style="display:flex;flex-direction:column;gap:14px"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="right-col">
+          <div class="card fade-in">
+            <div class="card-hd"><h3>Delivery Settings</h3></div>
+            <div class="card-pad">
+              <div class="setting-row">
+                <div class="setting-info">
+                  <h4>Daily digest time</h4>
+                  <p>When automation runs every day</p>
+                </div>
+                <input type="time" class="time-input" id="schedule-time" value="06:00" onchange="updateSchedule()">
+              </div>
+              <div class="setting-row">
+                <div class="setting-info">
+                  <h4>Telegram alerts</h4>
+                  <p>Send digest link to your Telegram</p>
+                </div>
+                <label class="toggle">
+                  <input type="checkbox" checked>
+                  <div class="toggle-slider"></div>
+                </label>
+              </div>
+              <div class="setting-row">
+                <div class="setting-info">
+                  <h4>Email delivery</h4>
+                  <p>Also email the PDF digest</p>
+                </div>
+                <label class="toggle">
+                  <input type="checkbox">
+                  <div class="toggle-slider"></div>
+                </label>
+              </div>
+              <div class="setting-row">
+                <div class="setting-info">
+                  <h4>Quiz notification</h4>
+                  <p>Remind me to take daily quiz</p>
+                </div>
+                <label class="toggle">
+                  <input type="checkbox" checked>
+                  <div class="toggle-slider"></div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="card fade-in">
+            <div class="card-hd"><h3>Run History</h3></div>
+            <div class="card-pad">
+              <div id="run-history" style="display:flex;flex-direction:column;gap:10px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── BOOKMARKS SECTION ── -->
+    <section class="page-section" id="section-bookmarks">
+      <div class="section-header">
+        <div><h2>Bookmarks</h2><p>Articles you saved for revision</p></div>
+      </div>
+      <div class="articles-grid" id="bookmarks-grid">
+        <div class="card" style="grid-column:1/-1">
+          <div class="empty-state">
+            <div class="icon">🔖</div>
+            <h4>No bookmarks yet</h4>
+            <p>While reading articles, tap the bookmark icon to save them here for later revision.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PROGRESS SECTION ── -->
+    <section class="page-section" id="section-progress">
+      <div class="section-header">
+        <div><h2>Progress Tracker</h2><p>Your UPSC preparation analytics</p></div>
+      </div>
+
+      <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="stat-card c1 fade-in">
+          <div class="stat-icon">📆</div>
+          <div class="stat-label">Total days active</div>
+          <div class="stat-value">24</div>
+          <div class="stat-sub">Since April 1, 2026</div>
+        </div>
+        <div class="stat-card c2 fade-in stagger-1">
+          <div class="stat-icon">🎯</div>
+          <div class="stat-label">Best subject</div>
+          <div class="stat-value" style="font-size:20px;padding-top:4px">Polity</div>
+          <div class="stat-sub">82% quiz accuracy</div>
+        </div>
+        <div class="stat-card c3 fade-in stagger-2">
+          <div class="stat-icon">📈</div>
+          <div class="stat-label">Weak subject</div>
+          <div class="stat-value" style="font-size:20px;padding-top:4px">Economy</div>
+          <div class="stat-sub">48% quiz accuracy</div>
+        </div>
+      </div>
+
+      <div class="main-grid" style="margin-top:0">
+        <div class="card fade-in">
+          <div class="card-hd"><h3>Subject-wise Quiz Accuracy</h3></div>
+          <div class="card-pad">
+            <div id="progress-bars" style="display:flex;flex-direction:column;gap:14px"></div>
+          </div>
+        </div>
+        <div class="card fade-in">
+          <div class="card-hd"><h3>Revision Recommendations</h3></div>
+          <div class="card-pad">
+            <div id="recommendations" style="display:flex;flex-direction:column;gap:12px"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SETTINGS SECTION ── -->
+    <section class="page-section" id="section-settings">
+      <div class="section-header">
+        <div><h2>Settings</h2><p>Manage your account and preferences</p></div>
+      </div>
+
+      <div class="settings-grid">
+        <div class="card fade-in">
+          <div class="card-hd"><h3>Profile</h3></div>
+          <div class="card-pad">
+            <div class="form-group">
+              <label>Full name</label>
+              <input type="text" id="s-name" value="Arjun Sharma">
+            </div>
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" id="s-email" value="arjun@example.com">
+            </div>
+            <div class="form-group">
+              <label>Telegram ID</label>
+              <input type="text" id="s-telegram" value="@arjunsharma_upsc">
+            </div>
+            <div class="form-group">
+              <label>UPSC Target Year</label>
+              <select class="select-input" style="width:100%">
+                <option>2026</option><option>2027</option><option>2028</option>
+              </select>
+            </div>
+            <button class="btn-sm primary" onclick="saveSettings()">Save Changes</button>
+          </div>
+        </div>
+
+        <div class="card fade-in">
+          <div class="card-hd"><h3>Notifications</h3></div>
+          <div class="card-pad">
+            <div class="setting-row">
+              <div class="setting-info"><h4>Daily digest alert</h4><p>Telegram message when digest is ready</p></div>
+              <label class="toggle"><input type="checkbox" checked><div class="toggle-slider"></div></label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info"><h4>Quiz reminder</h4><p>Reminder at 8 AM to attempt quiz</p></div>
+              <label class="toggle"><input type="checkbox" checked><div class="toggle-slider"></div></label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info"><h4>Weekly report</h4><p>Sunday evening progress summary</p></div>
+              <label class="toggle"><input type="checkbox"><div class="toggle-slider"></div></label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info"><h4>Streak alerts</h4><p>Warn me if streak is about to break</p></div>
+              <label class="toggle"><input type="checkbox" checked><div class="toggle-slider"></div></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="card fade-in">
+          <div class="card-hd"><h3>Digest Preferences</h3></div>
+          <div class="card-pad">
+            <div class="setting-row">
+              <div class="setting-info"><h4>Articles per digest</h4><p>Top N articles to include</p></div>
+              <select class="select-input"><option>10</option><option>15</option><option>20</option></select>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info"><h4>Minimum score threshold</h4><p>Only include articles above this</p></div>
+              <select class="select-input"><option>50</option><option>60</option><option>70</option><option selected>80</option></select>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info"><h4>PDF language</h4></div>
+              <select class="select-input"><option>English</option><option>Hindi</option></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card fade-in">
+          <div class="card-hd"><h3>Account</h3></div>
+          <div class="card-pad">
+            <div class="setting-row">
+              <div class="setting-info"><h4>Change password</h4><p>Update your login password</p></div>
+              <button class="btn-sm outline">Change</button>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info"><h4>Export data</h4><p>Download all your quiz history and stats</p></div>
+              <button class="btn-sm outline">Export CSV</button>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info"><h4>Delete account</h4><p>Permanently remove your account</p></div>
+              <button class="btn-sm" style="background:rgba(192,57,43,0.1);color:var(--danger);border:1px solid rgba(192,57,43,0.2)">Delete</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div><!-- /main-content -->
+</div><!-- /dashboard -->
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<!-- ══════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════ -->
+<script>
+/* ─── State ─── */
+const APP = {
+  user: null,
+  section: 'home',
+  quizState: { q: 0, correct: 0, wrong: 0, skipped: 0, answered: false },
+  bookmarks: [],
+  digests: [],
+  articles: [],
+};
+
+/* ─── Sample data ─── */
+const SAMPLE_ARTICLES = [
+  { title: 'Supreme Court upholds Article 370 abrogation in landmark ruling', content: 'The Supreme Court constitutional bench unanimously upheld the centre\'s decision to abrogate Article 370, ruling it a temporary provision. Elections in J&K ordered by September 2024.', source: 'PRS India', tags: ['Polity'], score: 95 },
+  { title: 'RBI holds repo rate at 6.5% for sixth consecutive MPC meeting', content: 'The Monetary Policy Committee voted 5-1 to keep rates unchanged amid sticky core inflation. GDP forecast revised upward to 7.2% for FY25, driven by strong manufacturing PMI.', source: 'PIB', tags: ['Economy'], score: 92 },
+  { title: 'Chandrayaan-3 confirms sulphur and eight elements on lunar south pole', content: 'ISRO\'s Pragyan rover detected Sulphur, Aluminium, Calcium, Iron, Chromium, Titanium, Manganese, Silicon and Oxygen using LIBS instrument — a first in-situ confirmation.', source: 'PIB', tags: ['Science'], score: 94 },
+  { title: 'India achieves 200 GW renewable energy capacity milestone', content: 'India crossed 200 GW installed renewable capacity, with solar contributing 73 GW. On track to meet 500 GW non-fossil target by 2030 as per updated NDC.', source: 'InShorts', tags: ['Environment'], score: 88 },
+  { title: 'Parliament passes new criminal codes replacing colonial IPC', content: 'Bharatiya Nyaya Sanhita, Bharatiya Nagarik Suraksha Sanhita, and Bharatiya Sakshya Adhiniyam come into force from July 1, 2024 replacing 163-year-old colonial laws.', source: 'Rajya Sabha', tags: ['Polity'], score: 91 },
+  { title: 'India-Middle East-Europe Economic Corridor launched at G20 Summit', content: 'IMEC connecting India via UAE, Saudi Arabia, Jordan to Europe unveiled as alternative to China\'s BRI. Railway and shipping corridors to be developed in phases.', source: 'PIB', tags: ['International'], score: 89 },
+  { title: 'National Green Hydrogen Mission targets 5 MMT production by 2030', content: 'Government allocates Rs 19,744 crore for National Green Hydrogen Mission. SIGHT programme offers Rs 50/kg incentive. Hubs planned at Visakhapatnam and Kandla ports.', source: 'PIB', tags: ['Economy', 'Environment'], score: 87 },
+  { title: 'Women\'s Reservation Bill: 33% seats reserved in Parliament', content: 'Constitution 128th Amendment reserves one-third Lok Sabha and assembly seats for women. Implementation contingent on post-2026 delimitation exercise, effective from 2029.', source: 'PRS India', tags: ['Polity'], score: 93 },
+  { title: 'African Union becomes permanent G20 member at India\'s initiative', content: 'AU joins G20 making it G21, representing 55 nations and 1.4 billion people. India pushed for developing world representation at the New Delhi Summit 2023.', source: 'InShorts', tags: ['International'], score: 86 },
+  { title: 'SC declares electoral bonds scheme unconstitutional, orders SBI disclosure', content: 'Supreme Court 5-0 bench struck down electoral bonds citing violation of right to information under Article 19. SBI directed to submit all bond data to Election Commission.', source: 'PRS India', tags: ['Polity'], score: 96 },
+];
+
+const QUIZ_QUESTIONS = [
+  { subject: 'Polity', q: 'Which article of the Constitution was abrogated by the 2019 reorganisation of Jammu & Kashmir?', opts: ['Article 35A', 'Article 370', 'Article 371', 'Article 356'], ans: 1, exp: 'Article 370 granted special autonomous status to J&K. The 2019 reorganisation revoked it, splitting the state into two Union Territories.' },
+  { subject: 'Economy', q: 'The Monetary Policy Committee (MPC) of RBI is responsible for fixing:', opts: ['CRR and SLR', 'Repo Rate and Reverse Repo Rate', 'MSF Rate only', 'Bank Rate only'], ans: 1, exp: 'The MPC, constituted under Section 45ZB of the RBI Act, determines the policy repo rate required to achieve the inflation target.' },
+  { subject: 'Science', q: 'Which ISRO mission first confirmed the presence of sulphur on the lunar surface?', opts: ['Chandrayaan-1', 'Chandrayaan-2', 'Chandrayaan-3', 'Aditya-L1'], ans: 2, exp: 'Chandrayaan-3\'s Pragyan rover used the LIBS instrument to confirm sulphur and 8 other elements on the lunar south pole for the first time in situ.' },
+  { subject: 'Environment', q: 'India\'s updated NDC (Nationally Determined Contribution) targets emission intensity reduction by what percentage from 2005 levels by 2030?', opts: ['33-35%', '40-45%', '45-50%', '50-55%'], ans: 2, exp: 'India updated its NDC to reduce the emissions intensity of GDP by 45% from 2005 levels and achieve 50% cumulative electric power from non-fossil fuel sources by 2030.' },
+  { subject: 'Polity', q: 'The Bharatiya Nyaya Sanhita replaces which colonial-era law?', opts: ['Code of Criminal Procedure 1898', 'Indian Evidence Act 1872', 'Indian Penal Code 1860', 'Specific Relief Act 1963'], ans: 2, exp: 'BNS replaces IPC 1860. BNSS replaces CrPC 1898. BSA replaces Indian Evidence Act 1872.' },
+  { subject: 'International', q: 'The India-Middle East-Europe Corridor (IMEC) was announced at which summit?', opts: ['G7 Hiroshima 2023', 'G20 New Delhi 2023', 'COP28 Dubai 2023', 'SCO 2023'], ans: 1, exp: 'IMEC was launched at the G20 New Delhi Summit 2023, connecting India to Europe via UAE, Saudi Arabia, Jordan — designed as an alternative connectivity route.' },
+  { subject: 'Economy', q: 'Under the National Green Hydrogen Mission, what is India\'s production target by 2030?', opts: ['1 MMT per annum', '3 MMT per annum', '5 MMT per annum', '10 MMT per annum'], ans: 2, exp: 'India aims for 5 Million Metric Tonnes per annum of green hydrogen production by 2030 under the National Green Hydrogen Mission launched in January 2023.' },
+  { subject: 'Polity', q: 'Electoral bonds were declared unconstitutional citing violation of which fundamental right?', opts: ['Right to Equality', 'Right to Freedom of Speech', 'Right to Information', 'Right to Constitutional Remedies'], ans: 2, exp: 'The SC held that anonymous political funding violates voters\' right to information under Article 19(1)(a) — citizens have a right to know the source of political funding.' },
+  { subject: 'Environment', q: 'India became the first country to land near the lunar south pole through which mission?', opts: ['Mangalyaan', 'Chandrayaan-2', 'Chandrayaan-3', 'Gaganyaan'], ans: 2, exp: 'Chandrayaan-3\'s Vikram lander achieved soft landing near the lunar south pole on August 23, 2023, making India the first nation to land near this region.' },
+  { subject: 'International', q: 'The African Union\'s G20 membership increases the group\'s membership to how many countries/entities?', opts: ['19', '20', '21', '22'], ans: 2, exp: 'Originally G20 had 19 countries + EU. With the African Union\'s addition at India\'s initiative in New Delhi 2023, it became G21 (19 countries + EU + AU).' },
+];
+
+const SUBJECTS_DATA = [
+  { name: 'Polity', pct: 82, cls: 'bar-polity' },
+  { name: 'Economy', pct: 48, cls: 'bar-economy' },
+  { name: 'Environment', pct: 71, cls: 'bar-env' },
+  { name: 'Science & Tech', pct: 65, cls: 'bar-science' },
+  { name: 'History', pct: 59, cls: 'bar-history' },
+  { name: 'Geography', pct: 54, cls: 'bar-geo' },
+  { name: 'International', pct: 76, cls: 'bar-ir' },
+];
+
+const PIPELINE_STEPS = [
+  { name: 'APScheduler (6 AM trigger)', status: 'done', detail: 'Last run: Today 06:00 AM' },
+  { name: 'Selenium Scraper', status: 'done', detail: '48 articles collected' },
+  { name: 'Subject Tagger', status: 'done', detail: '10 subjects, 300+ keywords' },
+  { name: 'Importance Scorer', status: 'done', detail: 'Avg score: 78/100' },
+  { name: 'PDF Generator', status: 'done', detail: 'digests/UPSC_Magazine_2026-04-15.pdf' },
+  { name: 'Telegram Alert Bot', status: 'done', detail: 'Sent to @yourtelegramid' },
+];
+
+const SOURCES = [
+  { name: 'PIB (pib.gov.in)', icon: '🏛', enabled: true, count: 15 },
+  { name: 'PRS India', icon: '📜', enabled: true, count: 10 },
+  { name: 'Rajya Sabha', icon: '🏟', enabled: true, count: 8 },
+  { name: 'InShorts', icon: '📰', enabled: true, count: 15 },
+];
+
+const RUN_HISTORY = [
+  { date: 'Today 06:00 AM', status: 'success', articles: 48 },
+  { date: 'Apr 14  06:00 AM', status: 'success', articles: 51 },
+  { date: 'Apr 13  06:00 AM', status: 'success', articles: 44 },
+  { date: 'Apr 12  06:00 AM', status: 'failed', articles: 0 },
+  { date: 'Apr 11  06:00 AM', status: 'success', articles: 47 },
+];
+
+const RECOMMENDATIONS = [
+  { subject: 'Economy', action: 'Revise RBI monetary policy tools and inflation targeting framework', priority: 'high' },
+  { subject: 'Geography', action: 'Focus on India\'s river systems and cyclone-prone regions', priority: 'medium' },
+  { subject: 'History', action: 'Review post-independence integration of princely states', priority: 'medium' },
+  { subject: 'Science', action: 'Read about space missions — Gaganyaan and Aditya-L1', priority: 'low' },
+];
+
+const QUIZ_HISTORY = [
+  { date: 'Apr 14', score: 8, total: 10 },
+  { date: 'Apr 13', score: 6, total: 10 },
+  { date: 'Apr 12', score: 7, total: 10 },
+  { date: 'Apr 11', score: 9, total: 10 },
+  { date: 'Apr 10', score: 5, total: 10 },
+];
+
+/* ─── Auth ─── */
+function handleLogin() {
+  const email = document.getElementById('login-email').value;
+  const pass  = document.getElementById('login-password').value;
+  if (!email || !pass) { showError('Please enter email and password.'); return; }
+  const name = email.split('@')[0].replace(/[^a-zA-Z]/g,'');
+  loginUser({ name: capitalise(name), email, avatar: name[0].toUpperCase() });
+}
+
+function handleRegister() {
+  const fname = document.getElementById('reg-fname').value;
+  const email = document.getElementById('reg-email').value;
+  if (!fname || !email) { showError('Please fill in all required fields.'); return; }
+  loginUser({ name: fname, email, avatar: fname[0].toUpperCase() });
+}
+
+function loginUser(user) {
+  APP.user = user;
+  document.getElementById('user-name-sidebar').textContent = user.name;
+  document.getElementById('user-avatar-sidebar').textContent = user.avatar;
+  document.getElementById('s-name').value  = user.name;
+  document.getElementById('s-email').value = user.email;
+  document.getElementById('login-page').style.display = 'none';
+  document.getElementById('dashboard').classList.add('visible');
+  initDashboard();
+  toast('Welcome back, ' + user.name + '!', 'success');
+}
+
+function logout() {
+  APP.user = null;
+  document.getElementById('dashboard').classList.remove('visible');
+  document.getElementById('login-page').style.display = '';
+}
+
+function showError(msg) {
+  const el = document.getElementById('error-msg');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+function capitalise(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+function switchTab(tab) {
+  document.getElementById('login-form').classList.toggle('hidden', tab !== 'login');
+  document.getElementById('register-form').classList.toggle('hidden', tab !== 'register');
+  document.querySelectorAll('.tab-btn').forEach((b, i) => {
+    b.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register'));
+  });
+  document.getElementById('error-msg').classList.remove('show');
+}
+
+/* ─── Dashboard init ─── */
+function initDashboard() {
+  updateTopbarDate();
+  buildStreakGrid();
+  buildSubjectBars();
+  buildDigestList();
+  renderArticlesGrid(SAMPLE_ARTICLES);
+  initQuiz();
+  buildPipelineSteps();
+  buildSourceToggles();
+  buildRunHistory();
+  buildProgressBars();
+  buildRecommendations();
+  buildQuizHistory();
+  document.getElementById('digest-date-label').textContent = formatDate(new Date());
+}
+
+/* ─── Navigation ─── */
+function showSection(id, btn) {
+  document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('section-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const titles = {
+    home: 'Dashboard', digest: "Today's Digest", quiz: 'Daily Quiz',
+    articles: 'Article Library', automation: 'Automation Control',
+    bookmarks: 'Bookmarks', progress: 'Progress Tracker', settings: 'Settings'
+  };
+  document.getElementById('topbar-title').textContent = titles[id] || id;
+  APP.section = id;
+}
+
+/* ─── Date helpers ─── */
+function updateTopbarDate() {
+  const d = new Date();
+  document.getElementById('topbar-date').textContent = d.toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+}
+
+function formatDate(d) {
+  return d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+/* ─── Streak grid ─── */
+function buildStreakGrid() {
+  const el = document.getElementById('streak-grid');
+  const days = ['M','T','W','T','F','S','S'];
+  let html = '';
+  for (let i = 0; i < 28; i++) {
+    const isToday = i === 20;
+    const isDone  = i < 20 && Math.random() > 0.25;
+    const dayLbl  = days[i % 7];
+    const cls     = isToday ? 'today' : isDone ? 'done' : 'none';
+    html += `<div class="streak-day ${cls}" title="Day ${i+1}">${dayLbl}</div>`;
+  }
+  el.innerHTML = html;
+}
+
+/* ─── Subject bars ─── */
+function buildSubjectBars() {
+  const el = document.getElementById('subject-bars');
+  el.innerHTML = SUBJECTS_DATA.map(s =>
+    `<div class="subject-bar">
+      <div class="subject-name">${s.name}</div>
+      <div class="bar-track"><div class="bar-fill ${s.cls}" style="width:0%" data-w="${s.pct}%"></div></div>
+      <div class="bar-val">${s.pct}%</div>
+    </div>`
+  ).join('');
+  // Animate bars in
+  setTimeout(() => {
+    document.querySelectorAll('.bar-fill[data-w]').forEach(b => {
+      b.style.width = b.dataset.w;
+    });
+  }, 300);
+}
+
+/* ─── Digest list ─── */
+function buildDigestList() {
+  const el = document.getElementById('digest-list');
+  el.innerHTML = '<div style="padding:16px;color:var(--muted);font-size:13px">Loading...</div>';
+  fetch('/api/history')
+    .then(r => r.json())
+    .then(data => {
+      const items = data.history || [];
+      if (!items.length) {
+        el.innerHTML = '<div style="padding:16px;color:var(--muted);font-size:13px">No digests yet. Click Generate Now!</div>';
+        return;
+      }
+      el.innerHTML = items.slice().reverse().map(item =>
+        `<div class="digest-item" onclick="downloadPDF('${item.download_url || '/api/download/' + item.filename}')">
+          <div class="digest-icon">📄</div>
+          <div class="digest-info">
+            <div class="digest-name">${item.filename}</div>
+            <div class="digest-meta">${item.date} &bull; ${item.size} &bull; 10 articles</div>
+          </div>
+          <div class="digest-actions">
+            <button class="icon-btn" title="Download" onclick="event.stopPropagation();downloadPDF('/api/download/${item.filename}')">⬇</button>
+            <button class="icon-btn" title="Preview" onclick="event.stopPropagation();window.open('/api/preview','_blank')">👁</button>
+          </div>
+        </div>`
+      ).join('');
+    })
+    .catch(() => {
+      el.innerHTML = '<div style="padding:16px;color:var(--muted);font-size:13px">Could not load history.</div>';
+    });
+}
+
+/* ─── Articles grid ─── */
+const SUBJECT_COLORS = {
+  Polity: 's-polity', Economy: 's-economy', Environment: 's-env',
+  Science: 's-science', History: 's-history', Geography: 's-geo',
+  International: 's-ir',
+};
+const SUBJECT_BARS = {
+  Polity: '#3B4ED8', Economy: '#E8A020', Environment: '#1A7F4B',
+  Science: '#8B5CF6', History: '#C0392B', Geography: '#0D6E8A',
+  International: '#FF9933',
+};
+
+function renderArticlesGrid(articles) {
+  const el = document.getElementById('articles-grid');
+  el.innerHTML = articles.map((a, i) => {
+    const tag = Array.isArray(a.tags) ? a.tags[0] : a.tags;
+    const colorCls = SUBJECT_COLORS[tag] || 's-general';
+    const barColor = SUBJECT_BARS[tag] || '#6B7B99';
+    return `<div class="article-card fade-in" style="animation-delay:${i*0.04}s">
+      <div class="article-card-top" style="background:${barColor}"></div>
+      <div class="article-card-body">
+        <span class="article-subject-tag ${colorCls}">${tag}</span>
+        <h4>${a.title}</h4>
+        <p>${a.content.slice(0, 110)}...</p>
+      </div>
+      <div class="article-card-footer">
+        <span class="article-source">${a.source}</span>
+        <span class="score-pill">Score: ${a.score}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Also populate digest articles grid
+  const dg = document.getElementById('digest-articles-grid');
+  dg.innerHTML = el.innerHTML;
+}
+
+function filterArticles() {
+  const val = document.getElementById('filter-subject').value;
+  const filtered = val ? SAMPLE_ARTICLES.filter(a => (Array.isArray(a.tags) ? a.tags[0] : a.tags) === val) : SAMPLE_ARTICLES;
+  renderArticlesGrid(filtered);
+}
+
+/* ─── Generate digest ─── */
+function generateDigest() {
+  const btn = document.getElementById('gen-btn');
+  const progress = document.getElementById('gen-progress');
+  if (!btn || btn.disabled) return;
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Generating...';
+  progress.classList.remove('hidden');
+
+  const steps = [
+    [0, 'Starting Selenium scraper...'],
+    [20, 'Fetching PIB press releases...'],
+    [38, 'Scraping PRS India & Rajya Sabha...'],
+    [55, 'Collecting InShorts articles...'],
+    [68, 'Tagging by UPSC subject (300+ keywords)...'],
+    [80, 'Scoring article importance (0-100)...'],
+    [90, 'Generating PDF digest...'],
+    [97, 'Sending Telegram alert...'],
+    [100, 'Digest ready!'],
+  ];
+
+  let idx = 0;
+  const tick = setInterval(() => {
+    if (idx >= steps.length) {
+      clearInterval(tick);
+      fetch('/api/generate', { method: 'POST' })
+        .then(r => r.json())
+        .then(data => {
+          btn.disabled = false;
+          btn.innerHTML = '<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg> Generate Now';
+          setTimeout(() => progress.classList.add('hidden'), 2000);
+          if (data.success) {
+            APP.lastPdfUrl = data.pdf_url;
+            toast('Digest generated! PDF is ready to download.', 'success');
+            buildDigestList();
+            const cur = parseInt(document.getElementById('stat-digests').textContent) || 0;
+            document.getElementById('stat-digests').textContent = cur + 1;
+            document.getElementById('new-badge').textContent = 'New';
+          } else {
+            toast('Generation failed: ' + (data.message || 'Unknown error'), 'error');
+          }
+        })
+        .catch(() => {
+          btn.disabled = false;
+          btn.innerHTML = '<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg> Generate Now';
+          toast('Could not reach backend. Is Flask running?', 'error');
+        });
+      return;
+    }
+    const [pct, msg] = steps[idx];
+    document.getElementById('gen-bar').style.width = pct + '%';
+    document.getElementById('gen-pct').textContent = pct + '%';
+    document.getElementById('gen-status').textContent = msg;
+    idx++;
+  }, 600);
+}
+
+function downloadPDF(url) {
+  const target = url || APP.lastPdfUrl;
+  if (!target) { toast('No digest available yet. Generate one first!', ''); return; }
+  toast('PDF download starting...', 'success');
+  window.location.href = target;
+}
+
+/* ─── Schedule ─── */
+function updateSchedule() {
+  const val = document.getElementById('schedule-time').value;
+  const [h, m] = val.split(':');
+  const hr = parseInt(h);
+  const ampm = hr >= 12 ? 'PM' : 'AM';
+  const disp = `${hr > 12 ? hr - 12 : hr || 12}:${m} ${ampm}`;
+  document.getElementById('schedule-time-display').textContent = disp;
+  toast('Delivery time updated to ' + disp);
+}
+
+function toggleAutomation(on) {
+  toast(on ? 'Automation enabled' : 'Automation paused', on ? 'success' : '');
+}
+
+/* ─── Quiz ─── */
+function initQuiz() {
+  APP.quizState = { q: 0, correct: 0, wrong: 0, skipped: 0, answered: false };
+  renderQuestion();
+  updateQuizScore();
+}
+
+function renderQuestion() {
+  const { q } = APP.quizState;
+  const qData = QUIZ_QUESTIONS[q];
+  APP.quizState.answered = false;
+
+  document.getElementById('q-current').textContent = q + 1;
+  document.getElementById('q-total').textContent = QUIZ_QUESTIONS.length;
+  document.getElementById('q-subject-tag').textContent = qData.subject;
+  document.getElementById('q-text').textContent = qData.q;
+  document.getElementById('q-hint').textContent = 'Select an option to answer';
+  document.getElementById('q-next-btn').style.display = 'none';
+  document.getElementById('q-skip-btn').style.display = '';
+  document.getElementById('q-explanation').classList.remove('show');
+  document.getElementById('q-explanation').textContent = '';
+
+  const opts = document.getElementById('q-options');
+  opts.innerHTML = qData.opts.map((o, i) =>
+    `<button class="quiz-option" onclick="selectOption(${i})" id="opt-${i}">
+      <span class="opt-letter">${String.fromCharCode(65 + i)}</span>
+      ${o}
+    </button>`
+  ).join('');
+
+  updateQuizScore();
+}
+
+function selectOption(idx) {
+  if (APP.quizState.answered) return;
+  APP.quizState.answered = true;
+  const qData = QUIZ_QUESTIONS[APP.quizState.q];
+  const isCorrect = idx === qData.ans;
+
+  document.querySelectorAll('.quiz-option').forEach(b => b.style.pointerEvents = 'none');
+  document.getElementById('opt-' + idx).classList.add(isCorrect ? 'correct' : 'wrong');
+  if (!isCorrect) document.getElementById('opt-' + qData.ans).classList.add('correct');
+
+  if (isCorrect) APP.quizState.correct++; else APP.quizState.wrong++;
+
+  const exp = document.getElementById('q-explanation');
+  exp.textContent = qData.exp;
+  exp.classList.add('show');
+
+  document.getElementById('q-hint').textContent = isCorrect ? '✓ Correct!' : '✗ Incorrect';
+  document.getElementById('q-next-btn').style.display = '';
+  document.getElementById('q-skip-btn').style.display = 'none';
+  updateQuizScore();
+}
+
+function nextQuestion() {
+  APP.quizState.q++;
+  if (APP.quizState.q >= QUIZ_QUESTIONS.length) {
+    finishQuiz();
+    return;
+  }
+  renderQuestion();
+}
+
+function skipQuestion() {
+  APP.quizState.skipped++;
+  APP.quizState.q++;
+  if (APP.quizState.q >= QUIZ_QUESTIONS.length) { finishQuiz(); return; }
+  renderQuestion();
+}
+
+function resetQuiz() {
+  initQuiz();
+  toast('New quiz started!');
+}
+
+function finishQuiz() {
+  const { correct, wrong, skipped } = APP.quizState;
+  document.getElementById('q-text').textContent = `Quiz Complete! You scored ${correct}/${QUIZ_QUESTIONS.length}.`;
+  document.getElementById('q-options').innerHTML = `
+    <div style="text-align:center;padding:24px 0">
+      <div style="font-family:'Playfair Display',serif;font-size:48px;font-weight:700;color:var(--navy)">${correct}/${QUIZ_QUESTIONS.length}</div>
+      <div style="font-size:14px;color:var(--muted);margin-top:8px">${correct >= 8 ? 'Excellent!' : correct >= 6 ? 'Good job!' : 'Keep practising!'}</div>
+      <button class="btn-sm primary" style="margin-top:20px" onclick="resetQuiz()">Try Again</button>
+    </div>`;
+  document.getElementById('q-footer') && (document.getElementById('q-footer').style.display = 'none');
+  document.getElementById('q-next-btn').style.display = 'none';
+  document.getElementById('q-skip-btn').style.display = 'none';
+  updateQuizScore();
+  toast(`Quiz done! Score: ${correct}/10`, correct >= 7 ? 'success' : '');
+}
+
+function updateQuizScore() {
+  const { correct, wrong, skipped, q } = APP.quizState;
+  document.getElementById('q-correct').textContent = correct;
+  document.getElementById('q-wrong-count').textContent = wrong;
+  document.getElementById('q-skipped').textContent = skipped;
+  document.getElementById('q-remaining').textContent = Math.max(0, QUIZ_QUESTIONS.length - q - (APP.quizState.answered ? 1 : 0));
+}
+
+/* ─── Pipeline steps ─── */
+function buildPipelineSteps() {
+  const el = document.getElementById('pipeline-steps');
+  el.innerHTML = PIPELINE_STEPS.map(s =>
+    `<div style="display:flex;align-items:center;gap:14px;padding:12px;border-radius:8px;background:var(--surface)">
+      <div style="width:10px;height:10px;border-radius:50%;background:${s.status==='done'?'var(--success)':'var(--muted)'};flex-shrink:0"></div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:600;color:var(--navy)">${s.name}</div>
+        <div style="font-size:11px;color:var(--muted)">${s.detail}</div>
+      </div>
+      <div style="font-size:11px;font-weight:600;color:${s.status==='done'?'var(--success)':'var(--muted)'}">${s.status==='done'?'Done':'Idle'}</div>
+    </div>`
+  ).join('');
+}
+
+function buildSourceToggles() {
+  const el = document.getElementById('source-toggles');
+  el.innerHTML = SOURCES.map((s, i) =>
+    `<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:18px">${s.icon}</span>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:600;color:var(--navy)">${s.name}</div>
+        <div style="font-size:11px;color:var(--muted)">${s.count} articles/day</div>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" ${s.enabled?'checked':''}>
+        <div class="toggle-slider"></div>
+      </label>
+    </div>`
+  ).join('');
+}
+
+function buildRunHistory() {
+  const el = document.getElementById('run-history');
+  el.innerHTML = RUN_HISTORY.map(r =>
+    `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)">
+      <div style="width:8px;height:8px;border-radius:50%;background:${r.status==='success'?'var(--success)':'var(--danger)'};flex-shrink:0"></div>
+      <div style="flex:1;font-size:12px;color:var(--muted)">${r.date}</div>
+      <div style="font-size:12px;font-weight:600;color:${r.status==='success'?'var(--navy)':'var(--danger)'}">${r.status==='success'?r.articles+' articles':'Failed'}</div>
+    </div>`
+  ).join('');
+}
+
+/* ─── Progress ─── */
+function buildProgressBars() {
+  const el = document.getElementById('progress-bars');
+  el.innerHTML = SUBJECTS_DATA.map(s =>
+    `<div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+        <span style="font-size:13px;font-weight:500;color:var(--navy)">${s.name}</span>
+        <span style="font-size:12px;color:var(--muted);font-family:'DM Mono',monospace">${s.pct}%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill ${s.cls}" style="width:${s.pct}%;background:${SUBJECT_BARS[s.name] || '#6B7B99'}"></div>
+      </div>
+    </div>`
+  ).join('');
+}
+
+function buildRecommendations() {
+  const el = document.getElementById('recommendations');
+  const colors = { high: '#C0392B', medium: '#E8A020', low: '#1A7F4B' };
+  el.innerHTML = RECOMMENDATIONS.map(r =>
+    `<div style="padding:12px;border-radius:8px;border-left:3px solid ${colors[r.priority]};background:var(--surface)">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:${colors[r.priority]};margin-bottom:4px">${r.subject} &bull; ${r.priority} priority</div>
+      <div style="font-size:13px;color:var(--navy);line-height:1.5">${r.action}</div>
+    </div>`
+  ).join('');
+}
+
+function buildQuizHistory() {
+  const el = document.getElementById('quiz-history-list');
+  el.innerHTML = QUIZ_HISTORY.map(h =>
+    `<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)">
+      <div style="font-size:12px;color:var(--muted);width:60px">${h.date}</div>
+      <div class="progress-track" style="flex:1;height:8px"><div class="progress-fill" style="width:${h.score*10}%;background:${h.score>=8?'var(--success)':h.score>=6?'var(--gold)':'var(--danger)'}"></div></div>
+      <div style="font-size:13px;font-weight:600;color:var(--navy);font-family:'DM Mono',monospace">${h.score}/${h.total}</div>
+    </div>`
+  ).join('');
+}
+
+/* ─── Settings ─── */
+function saveSettings() {
+  const name = document.getElementById('s-name').value;
+  document.getElementById('user-name-sidebar').textContent = name;
+  document.getElementById('user-avatar-sidebar').textContent = name[0].toUpperCase();
+  toast('Settings saved!', 'success');
+}
+
+/* ─── Toast ─── */
+function toast(msg, type) {
+  const el = document.createElement('div');
+  el.className = 'toast' + (type ? ' ' + type : '');
+  el.innerHTML = (type === 'success' ? '✓ ' : type === 'error' ? '✗ ' : '') + msg;
+  document.getElementById('toast-container').appendChild(el);
+  requestAnimationFrame(() => { requestAnimationFrame(() => el.classList.add('show')); });
+  setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 400); }, 3200);
+}
+
+/* ─── Entry ─── */
+updateTopbarDate();
+// Auto-login with demo credentials for demo mode
+// Remove this in production
+// handleLogin();
+</script>
+</body>
+</html>

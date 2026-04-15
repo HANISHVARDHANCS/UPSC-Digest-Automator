@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPSC Daily Digest - Your Daily UPSC Companion</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <span class="logo-icon">📚</span>
+                <span class="logo-text">UPSC Daily Digest</span>
+            </div>
+            <div class="nav-links">
+                <a href="#home" class="nav-link active">Home</a>
+                <a href="#features" class="nav-link">Features</a>
+                <a href="#history" class="nav-link">History</a>
+                <a href="#about" class="nav-link">About</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">
+                Your Daily<br>
+                <span class="highlight">UPSC Digest</span>
+            </h1>
+            <p class="hero-subtitle">
+                Automatically curated, scored, and formatted daily news<br>
+                for UPSC Civil Services Examination preparation
+            </p>
+            <div class="hero-buttons">
+                <button class="btn btn-primary" id="generateBtn">
+                    <span class="btn-icon">✨</span>
+                    Generate Today's Digest
+                </button>
+                <button class="btn btn-secondary" id="previewBtn">
+                    <span class="btn-icon">👁️</span>
+                    Preview Latest
+                </button>
+            </div>
+            <div class="status-card" id="statusCard">
+                <div class="status-indicator"></div>
+                <span class="status-text">Ready to generate</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <div class="container">
+            <h2 class="section-title">Why Choose UPSC Daily Digest?</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🤖</div>
+                    <h3>Automated Scraping</h3>
+                    <p>Scrapes 4+ reliable sources including PIB, PRS, The Hindu, and Indian Express</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🏷️</div>
+                    <h3>Smart Tagging</h3>
+                    <p>Automatically tags articles by UPSC subjects: Polity, Economy, Environment, etc.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Importance Scoring</h3>
+                    <p>AI-powered scoring to pick top 10 most relevant articles daily</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📄</div>
+                    <h3>PDF Generation</h3>
+                    <p>Professional magazine-style PDF ready for printing or reading</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <h3>UPSC Focused</h3>
+                    <p>Content curated specifically for Prelims and Mains examination</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Fast & Free</h3>
+                    <p>100% free, no subscriptions, runs locally on your machine</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- History Section -->
+    <section id="history" class="history">
+        <div class="container">
+            <h2 class="section-title">Generated Digests</h2>
+            <div class="history-container">
+                <div class="history-stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalDigests">0</div>
+                        <div class="stat-label">Total Digests</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="lastGenerated">Never</div>
+                        <div class="stat-label">Last Generated</div>
+                    </div>
+                </div>
+                <div class="history-list" id="historyList">
+                    <div class="empty-state">
+                        <p>No digests generated yet</p>
+                        <p class="empty-sub">Click "Generate Today's Digest" to get started</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about">
+        <div class="container">
+            <h2 class="section-title">About This Project</h2>
+            <div class="about-content">
+                <p>UPSC Daily Digest Automator is an open-source project designed to help UPSC aspirants save time by automatically collecting, scoring, and formatting daily relevant news.</p>
+                <div class="tech-stack">
+                    <h3>Technology Stack</h3>
+                    <div class="tech-badges">
+                        <span class="tech-badge">Python</span>
+                        <span class="tech-badge">Flask</span>
+                        <span class="tech-badge">Selenium</span>
+                        <span class="tech-badge">BeautifulSoup</span>
+                        <span class="tech-badge">FPDF</span>
+                        <span class="tech-badge">HTML5/CSS3</span>
+                        <span class="tech-badge">JavaScript</span>
+                    </div>
+                </div>
+                <div class="github-link">
+                    <a href="#" id="githubLink" class="github-btn">
+                        <span>⭐ View on GitHub</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Loading Modal -->
+    <div id="loadingModal" class="modal">
+        <div class="modal-content">
+            <div class="loader"></div>
+            <h3>Generating Your Digest</h3>
+            <p>Scraping sources, tagging articles, and creating PDF...</p>
+            <p class="loading-status" id="loadingStatus">This may take 30-60 seconds</p>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>

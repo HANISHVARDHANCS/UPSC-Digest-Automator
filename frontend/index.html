@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPSC Daily Digest - Your Daily UPSC Companion</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            padding: 3rem 0;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .status {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            display: none;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .download-link {
+            background: #28a745;
+            color: white;
+            padding: 0.5rem 1rem;
+            text-decoration: none;
+            border-radius: 0.3rem;
+        }
+
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .loader.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 UPSC Daily Digest</h1>
+            <p>Your daily curated news for UPSC Civil Services Examination</p>
+        </div>
+
+        <div class="card">
+            <h2>Generate Today's Digest</h2>
+            <p>Click the button below to automatically scrape, tag, and generate your daily UPSC digest PDF.</p>
+            <button class="btn" id="generateBtn">✨ Generate Digest</button>
+            <div id="status" class="status"></div>
+            <div id="loader" class="loader">
+                <div class="spinner"></div>
+                <p>Generating your digest... This may take 30-60 seconds.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Recent Digests</h2>
+            <div id="historyList">
+                <p>No digests generated yet.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>About</h2>
+            <p><strong>UPSC Daily Digest Automator</strong> automatically collects relevant news from PIB, The Hindu, Indian Express, and other sources, tags them by UPSC subjects, scores importance, and generates a professional PDF magazine.</p>
+            <br>
+            <h3>Subjects Covered:</h3>
+            <ul>
+                <li>Polity & Governance</li>
+                <li>Economy & Development</li>
+                <li>Environment & Ecology</li>
+                <li>Science & Technology</li>
+                <li>International Relations</li>
+                <li>Social Justice & Welfare</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const generateBtn = document.getElementById('generateBtn');
+        const statusDiv = document.getElementById('status');
+        const loader = document.getElementById('loader');
+        const historyList = document.getElementById('historyList');
+
+        generateBtn.addEventListener('click', async () => {
+            generateBtn.disabled = true;
+            loader.classList.add('show');
+            statusDiv.className = 'status';
+            
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    statusDiv.textContent = '✅ Digest generated successfully! Downloading...';
+                    statusDiv.className = 'status success';
+                    
+                    // Download the PDF
+                    window.open(data.pdf_url, '_blank');
+                    
+                    // Refresh history
+                    loadHistory();
+                } else {
+                    statusDiv.textContent = '❌ ' + data.message;
+                    statusDiv.className = 'status error';
+                }
+            } catch (error) {
+                statusDiv.textContent = '❌ Error: ' + error.message;
+                statusDiv.className = 'status error';
+            } finally {
+                generateBtn.disabled = false;
+                loader.classList.remove('show');
+            }
+        });
+
+        async function loadHistory() {
+            try {
+                const response = await fetch('/api/history');
+                const data = await response.json();
+                
+                if (data.history && data.history.length > 0) {
+                    historyList.innerHTML = data.history.map(item => `
+                        <div class="history-item">
+                            <div>
+                                <strong>${item.filename}</strong><br>
+                                <small>${item.date} • ${item.size}</small>
+                            </div>
+                            <a href="/api/download/${item.filename}" class="download-link">Download</a>
+                        </div>
+                    `).join('');
+                } else {
+                    historyList.innerHTML = '<p>No digests generated yet.</p>';
+                }
+            } catch (error) {
+                console.error('Error loading history:', error);
+            }
+        }
+
+        // Load history on page load
+        loadHistory();
+    </script>
+</body>
+</html>
