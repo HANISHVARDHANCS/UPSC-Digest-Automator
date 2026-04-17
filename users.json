@@ -1,0 +1,20 @@
+{
+  "demo@upscdigest.com": {
+    "name": "Demo",
+    "email": "demo@upscdigest.com",
+    "subscribed": true,
+    "created_at": "2026-04-17 10:01:12"
+  },
+  "harishprakash2006@gmail.com": {
+    "name": "harish",
+    "email": "harishprakash2006@gmail.com",
+    "subscribed": true,
+    "created_at": "2026-04-17 10:38:02"
+  },
+  "hanishvcs@gmail.com": {
+    "name": "han",
+    "email": "hanishvcs@gmail.com",
+    "subscribed": true,
+    "created_at": "2026-04-17 11:04:56"
+  }
+}

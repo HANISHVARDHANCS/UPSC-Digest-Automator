@@ -1,331 +1,421 @@
 """
-scraper.py  –  Fetches REAL, fresh, date-specific news every day.
+scraper.py  -  Fresh, date-filtered UPSC news.
 
-Sources (all free, no API key needed):
-  1. PIB RSS feed          – official government press releases
-  2. DD News RSS           – government news
-  3. The Hindu RSS         – national / opinion
-  4. Indian Express RSS    – national news
-  5. Hindustan Times RSS   – national news
-  6. GNews free API        – India headlines (no key, public endpoint)
-  7. InShorts RSS          – quick summaries
+Root causes of "same news every day" (all fixed here):
+  1. No date filtering on RSS  -> articles from days ago passed freely
+  2. No cross-day dedup        -> same titles kept appearing in every run
+  3. Google News had no date window -> returned stale results
+  4. InShorts HTML selectors broke silently
 
-All articles are stamped with today's date, deduplicated, and returned
-as a list of dicts that the rest of the pipeline expects:
-  { title, content, source, date, url }
+What this version does differently:
+  - Every RSS item's pubDate is parsed; anything older than 36 hours is dropped
+  - A seen_titles.json log tracks titles already published so they NEVER repeat
+  - Google News queries now carry &when:1d for strict 24-hour window
+  - Added Economic Times RSS and Business Standard RSS for better coverage
+  - InShorts now uses their JSON API (much more reliable than HTML scraping)
+  - Parallel fetching with ThreadPoolExecutor
+  - All emoji removed from print() to avoid Windows cp1252 crash
 """
 
 import requests
-from bs4 import BeautifulSoup
-from datetime import datetime, timezone
-import xml.etree.ElementTree as ET
+import json
+import os
 import re
 import time
-
-TODAY = datetime.now().strftime("%Y-%m-%d")
+from bs4 import BeautifulSoup
+from datetime import datetime, timezone, timedelta
+from email.utils import parsedate_to_datetime
+import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 HEADERS = {
     'User-Agent': (
         'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
         'AppleWebKit/537.36 (KHTML, like Gecko) '
-        'Chrome/120.0.0.0 Safari/537.36'
+        'Chrome/124.0.0.0 Safari/537.36'
     ),
     'Accept-Language': 'en-US,en;q=0.9',
 }
 
+MAX_AGE_HOURS  = 36
+SEEN_LOG_FILE  = "seen_titles.json"
+MAX_SEEN_DAYS  = 7
 
-# ──────────────────────────────────────────────
-# Helpers
-# ──────────────────────────────────────────────
+
+# ── Helpers ──────────────────────────────────────────────────────
+
+def _today():
+    return datetime.now().strftime("%Y-%m-%d")
+
 
 def _clean(text):
-    """Strip HTML tags and excess whitespace."""
     if not text:
         return ""
     text = re.sub(r'<[^>]+>', ' ', str(text))
     text = re.sub(r'\s+', ' ', text).strip()
-    # Remove non-ASCII / emoji so Windows terminal won't crash
     text = text.encode('ascii', 'ignore').decode('ascii')
     return text
 
 
-def _fetch(url, timeout=12):
+def _fetch(url, timeout=14):
     try:
-        r = requests.get(url, headers=HEADERS, timeout=timeout)
+        r = requests.get(url, headers=HEADERS, timeout=timeout, allow_redirects=True)
         r.raise_for_status()
         return r
     except Exception as e:
-        print(f"    [fetch error] {url[:60]}... -> {e}")
+        print(f"    [fetch error] {url[:70]} -> {e}")
         return None
 
 
-def _parse_rss(url, source_name, max_items=8):
-    """Generic RSS → article list parser."""
+def _norm_title(title):
+    return re.sub(r'\W+', '', title.lower())[:80]
+
+
+# ── Cross-day seen-titles log ────────────────────────────────────
+
+def _load_seen():
+    if not os.path.exists(SEEN_LOG_FILE):
+        return {}
+    try:
+        with open(SEEN_LOG_FILE, 'r') as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def _save_seen(seen):
+    try:
+        with open(SEEN_LOG_FILE, 'w') as f:
+            json.dump(seen, f, indent=2)
+    except Exception:
+        pass
+
+
+def _purge_old_seen(seen):
+    cutoff = (datetime.now() - timedelta(days=MAX_SEEN_DAYS)).strftime("%Y-%m-%d")
+    return {k: v for k, v in seen.items() if v >= cutoff}
+
+
+# ── pubDate parser ───────────────────────────────────────────────
+
+def _parse_pubdate(item, ns):
+    for tag in ('pubDate', 'published', 'updated', 'dc:date'):
+        el = item.find(tag)
+        if el is None:
+            el = item.find(f'atom:{tag}', ns)
+        if el is not None and el.text:
+            raw = el.text.strip()
+            try:
+                return parsedate_to_datetime(raw)
+            except Exception:
+                pass
+            for fmt in ('%Y-%m-%dT%H:%M:%S%z', '%Y-%m-%dT%H:%M:%SZ',
+                        '%Y-%m-%d %H:%M:%S', '%Y-%m-%d'):
+                try:
+                    dt = datetime.strptime(raw[:19], fmt[:19])
+                    return dt.replace(tzinfo=timezone.utc)
+                except Exception:
+                    pass
+    return None
+
+
+def _is_recent(pub_dt, max_age_hours=MAX_AGE_HOURS):
+    if pub_dt is None:
+        return True
+    now = datetime.now(timezone.utc)
+    if pub_dt.tzinfo is None:
+        pub_dt = pub_dt.replace(tzinfo=timezone.utc)
+    return (now - pub_dt) <= timedelta(hours=max_age_hours)
+
+
+# ── Generic RSS parser ───────────────────────────────────────────
+
+def _parse_rss(url, source_name, max_items=10, strict_date=True):
     articles = []
     resp = _fetch(url)
     if not resp:
         return articles
     try:
         root = ET.fromstring(resp.content)
-        # Handle both RSS 2.0 and Atom
-        ns = {'atom': 'http://www.w3.org/2005/Atom'}
+        ns   = {'atom': 'http://www.w3.org/2005/Atom',
+                'dc':   'http://purl.org/dc/elements/1.1/'}
         items = root.findall('.//item') or root.findall('.//atom:entry', ns)
-        for item in items[:max_items]:
-            # Title
+
+        for item in items[:max_items * 3]:
+            if len(articles) >= max_items:
+                break
+
+            pub_dt = _parse_pubdate(item, ns)
+            if strict_date and not _is_recent(pub_dt):
+                continue
+
             title_el = item.find('title') or item.find('atom:title', ns)
             title = _clean(title_el.text if title_el is not None else '')
             if not title or len(title) < 20:
                 continue
 
-            # Description / summary
             desc_el = (item.find('description') or item.find('summary')
                        or item.find('atom:summary', ns) or item.find('content'))
-            desc = _clean(desc_el.text if desc_el is not None else title)
-            if len(desc) < len(title):
+            desc = _clean(desc_el.text if desc_el is not None else '')
+            if not desc or len(desc) < len(title):
                 desc = title
 
-            # URL
             link_el = item.find('link') or item.find('atom:link', ns)
             url_val = '#'
             if link_el is not None:
-                url_val = (link_el.text or link_el.get('href', '#')).strip()
+                url_val = (link_el.text or link_el.get('href', '#') or '#').strip()
+
+            art_date = pub_dt.strftime("%Y-%m-%d") if pub_dt else _today()
 
             articles.append({
-                'title': title[:200],
-                'content': desc[:800],
-                'source': source_name,
-                'date': TODAY,
-                'url': url_val,
+                'title':   title[:200],
+                'content': desc[:900],
+                'source':  source_name,
+                'date':    art_date,
+                'url':     url_val,
             })
+
     except Exception as e:
         print(f"    [RSS parse error] {source_name}: {e}")
+
     return articles
 
 
-# ──────────────────────────────────────────────
-# Individual scrapers
-# ──────────────────────────────────────────────
+# ── Individual source fetchers ───────────────────────────────────
 
 def get_pib_articles():
-    """PIB – official government press releases (RSS)."""
-    print("  Fetching PIB RSS...")
-    # PIB provides multiple RSS feeds; use the combined one
+    print("  Fetching PIB...")
     feeds = [
         "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3",
         "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=1",
+        "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=2",
+        "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=4",
     ]
-    articles = []
+    all_arts = []
     for feed in feeds:
-        articles.extend(_parse_rss(feed, 'PIB', max_items=6))
-        if articles:
-            break
-    print(f"    Got {len(articles)} PIB articles")
-    return articles
+        arts = _parse_rss(feed, 'PIB', max_items=6, strict_date=True)
+        all_arts.extend(arts)
+    print(f"    PIB: {len(all_arts)}")
+    return all_arts
 
 
 def get_dd_news_articles():
-    """DD News RSS feed."""
-    print("  Fetching DD News RSS...")
-    articles = _parse_rss(
-        "https://ddnews.gov.in/feed/",
-        'DD News',
-        max_items=6
-    )
-    print(f"    Got {len(articles)} DD News articles")
-    return articles
+    print("  Fetching DD News...")
+    arts = _parse_rss("https://ddnews.gov.in/feed/", 'DD News',
+                      max_items=6, strict_date=True)
+    print(f"    DD News: {len(arts)}")
+    return arts
 
 
 def get_hindu_articles():
-    """The Hindu RSS – national section."""
-    print("  Fetching The Hindu RSS...")
+    print("  Fetching The Hindu...")
     feeds = [
         "https://www.thehindu.com/news/national/?service=rss",
         "https://www.thehindu.com/feeder/default.rss",
         "https://feeds.feedburner.com/TheHinduNational",
+        "https://www.thehindu.com/news/national/feed/",
     ]
-    articles = []
     for feed in feeds:
-        arts = _parse_rss(feed, 'The Hindu', max_items=8)
+        arts = _parse_rss(feed, 'The Hindu', max_items=8, strict_date=True)
         if arts:
-            articles = arts
-            break
-    print(f"    Got {len(articles)} The Hindu articles")
-    return articles
+            print(f"    The Hindu: {len(arts)}")
+            return arts
+    print("    The Hindu: 0")
+    return []
 
 
 def get_indian_express_articles():
-    """Indian Express RSS."""
-    print("  Fetching Indian Express RSS...")
-    articles = _parse_rss(
+    print("  Fetching Indian Express...")
+    arts = _parse_rss(
         "https://indianexpress.com/section/india/feed/",
-        'Indian Express',
-        max_items=8
-    )
-    print(f"    Got {len(articles)} Indian Express articles")
-    return articles
+        'Indian Express', max_items=8, strict_date=True)
+    print(f"    Indian Express: {len(arts)}")
+    return arts
 
 
 def get_hindustan_times_articles():
-    """Hindustan Times RSS."""
-    print("  Fetching Hindustan Times RSS...")
+    print("  Fetching Hindustan Times...")
     feeds = [
         "https://www.hindustantimes.com/feeds/rss/india-news/rssfeed.xml",
         "https://www.hindustantimes.com/rss/homepage",
     ]
-    articles = []
     for feed in feeds:
-        arts = _parse_rss(feed, 'Hindustan Times', max_items=6)
+        arts = _parse_rss(feed, 'Hindustan Times', max_items=6, strict_date=True)
         if arts:
-            articles = arts
-            break
-    print(f"    Got {len(articles)} Hindustan Times articles")
+            print(f"    Hindustan Times: {len(arts)}")
+            return arts
+    print("    Hindustan Times: 0")
+    return []
+
+
+def get_economic_times_articles():
+    print("  Fetching Economic Times...")
+    feeds = [
+        "https://economictimes.indiatimes.com/news/politics-and-nation/rssfeeds/1052732854.cms",
+        "https://economictimes.indiatimes.com/rssfeeds/1977021501.cms",
+        "https://economictimes.indiatimes.com/news/economy/rssfeeds/1373380680.cms",
+    ]
+    all_arts = []
+    for feed in feeds:
+        arts = _parse_rss(feed, 'Economic Times', max_items=5, strict_date=True)
+        all_arts.extend(arts)
+    print(f"    Economic Times: {len(all_arts)}")
+    return all_arts
+
+
+def get_business_standard_articles():
+    print("  Fetching Business Standard...")
+    feeds = [
+        "https://www.business-standard.com/rss/politics-and-economy-10601.rss",
+        "https://www.business-standard.com/rss/home_page_top_stories.rss",
+    ]
+    for feed in feeds:
+        arts = _parse_rss(feed, 'Business Standard', max_items=6, strict_date=True)
+        if arts:
+            print(f"    Business Standard: {len(arts)}")
+            return arts
+    print("    Business Standard: 0")
+    return []
+
+
+def get_google_news_rss():
+    """Google News RSS with when:1d to restrict to last 24 hours."""
+    print("  Fetching Google News...")
+    queries = [
+        "India+government+policy",
+        "Supreme+Court+India",
+        "RBI+India+economy",
+        "India+parliament+bill",
+        "India+environment+climate",
+        "ISRO+India+space",
+        "India+foreign+policy",
+        "India+defense+security",
+        "India+scheme+yojana",
+        "India+election",
+    ]
+    articles = []
+
+    def fetch_one(q):
+        url = (f"https://news.google.com/rss/search"
+               f"?q={q}+when:1d&hl=en-IN&gl=IN&ceid=IN:en")
+        return _parse_rss(url, 'Google News', max_items=3, strict_date=True)
+
+    with ThreadPoolExecutor(max_workers=5) as ex:
+        futs = {ex.submit(fetch_one, q): q for q in queries}
+        for fut in as_completed(futs):
+            try:
+                articles.extend(fut.result())
+            except Exception as e:
+                print(f"    Google News error: {e}")
+
+    print(f"    Google News: {len(articles)}")
     return articles
 
 
 def get_inshorts_articles():
-    """InShorts – compact news cards scraped from their website."""
+    """InShorts via JSON API - much more reliable than HTML scraping."""
     print("  Fetching InShorts...")
     articles = []
-    sections = ['national', 'politics', 'science', 'economy']
-    for section in sections:
+    categories = ['national', 'politics', 'science', 'business', 'world']
+    for cat in categories:
         try:
-            resp = _fetch(f"https://inshorts.com/en/read/{section}", timeout=10)
+            url  = f"https://inshorts.com/api/en/news?category={cat}&max_limit=5&include_card_data=true"
+            resp = _fetch(url, timeout=8)
             if not resp:
                 continue
-            soup = BeautifulSoup(resp.text, 'html.parser')
-
-            # Each news card
-            cards = soup.find_all('div', class_='news-card')
-            for card in cards[:5]:
-                title_el = card.find('span', itemprop='headline')
-                body_el  = card.find('div',  itemprop='articleBody')
-                title   = _clean(title_el.get_text()) if title_el else ''
-                content = _clean(body_el.get_text())  if body_el  else title
-
-                if title and len(title) > 20:
-                    articles.append({
-                        'title':   title[:200],
-                        'content': content[:800] if content else title,
-                        'source':  'InShorts',
-                        'date':    TODAY,
-                        'url':     f"https://inshorts.com/en/read/{section}",
-                    })
-            time.sleep(0.3)   # be polite
+            data  = resp.json()
+            items = (data.get('data', {}).get('news_list')
+                     or data.get('news_list') or [])
+            for item in items[:4]:
+                news    = item.get('news_obj', item)
+                title   = _clean(news.get('title', '') or news.get('headline', ''))
+                content = _clean(news.get('content', '') or news.get('description', ''))
+                if not title or len(title) < 20:
+                    continue
+                epoch = news.get('created_at') or news.get('published_at')
+                if epoch:
+                    pub_dt = datetime.fromtimestamp(int(epoch) / 1000, tz=timezone.utc)
+                    if not _is_recent(pub_dt):
+                        continue
+                    art_date = pub_dt.strftime("%Y-%m-%d")
+                else:
+                    art_date = _today()
+                articles.append({
+                    'title':   title[:200],
+                    'content': (content or title)[:900],
+                    'source':  'InShorts',
+                    'date':    art_date,
+                    'url':     '#',
+                })
         except Exception as e:
-            print(f"    InShorts [{section}] error: {e}")
-
-    print(f"    Got {len(articles)} InShorts articles")
+            print(f"    InShorts {cat} error: {e}")
+        time.sleep(0.1)
+    print(f"    InShorts: {len(articles)}")
     return articles
 
 
-def get_gnews_articles():
-    """
-    GNews public endpoint – no API key required for basic use.
-    Returns top India headlines.
-    """
-    print("  Fetching GNews (India headlines)...")
-    articles = []
-    queries = [
-        "India government policy",
-        "Supreme Court India",
-        "RBI economy India",
-        "ISRO space India",
-        "India environment climate",
-    ]
-    for q in queries:
-        try:
-            url = (
-                "https://gnews.io/api/v4/search"
-                f"?q={requests.utils.quote(q)}"
-                "&lang=en&country=in&max=3"
-                "&token=public"          # public / demo tier
-            )
-            resp = _fetch(url, timeout=10)
-            if not resp:
-                continue
-            data = resp.json()
-            for art in data.get('articles', []):
-                title   = _clean(art.get('title', ''))
-                content = _clean(art.get('description') or art.get('content') or title)
-                if title and len(title) > 20:
-                    articles.append({
-                        'title':   title[:200],
-                        'content': content[:800],
-                        'source':  art.get('source', {}).get('name', 'GNews'),
-                        'date':    TODAY,
-                        'url':     art.get('url', '#'),
-                    })
-        except Exception as e:
-            print(f"    GNews error for '{q}': {e}")
-    print(f"    Got {len(articles)} GNews articles")
-    return articles
-
-
-def get_google_news_rss():
-    """
-    Google News RSS – no key needed, always fresh.
-    Searches for top India current affairs stories.
-    """
-    print("  Fetching Google News RSS...")
-    queries = [
-        "India+government",
-        "Supreme+Court+India",
-        "RBI+India",
-        "UPSC+current+affairs+India",
-        "India+parliament",
-        "India+environment+policy",
-        "ISRO+mission",
-    ]
-    articles = []
-    for q in queries:
-        feed_url = f"https://news.google.com/rss/search?q={q}&hl=en-IN&gl=IN&ceid=IN:en"
-        arts = _parse_rss(feed_url, 'Google News', max_items=3)
-        articles.extend(arts)
-        time.sleep(0.2)
-    print(f"    Got {len(articles)} Google News articles")
-    return articles
-
-
-# ──────────────────────────────────────────────
-# Main entry point
-# ──────────────────────────────────────────────
+# ── Main Scraper class ────────────────────────────────────────────
 
 class Scraper:
-    """Drop-in replacement – same interface as the original."""
-
     def __init__(self):
-        # No Selenium needed anymore
         self.driver = None
 
-    # Keep individual methods accessible if needed
-    def get_pib_articles(self):       return get_pib_articles()
-    def get_dd_news_articles(self):   return get_dd_news_articles()
-    def get_the_hindu_articles(self): return get_hindu_articles()
-    def get_indian_express_articles(self): return get_indian_express_articles()
-
     def scrape_all(self):
-        print("Scraping fresh UPSC content for " + TODAY + " ...")
+        today = _today()
+        print(f"\nScraping UPSC content for {today} ...")
+
+        fetchers = [
+            get_pib_articles,
+            get_google_news_rss,
+            get_hindu_articles,
+            get_indian_express_articles,
+            get_hindustan_times_articles,
+            get_dd_news_articles,
+            get_inshorts_articles,
+            get_economic_times_articles,
+            get_business_standard_articles,
+        ]
+
         all_articles = []
+        with ThreadPoolExecutor(max_workers=6) as ex:
+            futs = {ex.submit(fn): fn.__name__ for fn in fetchers}
+            for fut in as_completed(futs):
+                try:
+                    all_articles.extend(fut.result())
+                except Exception as e:
+                    print(f"    Fetcher error ({futs[fut]}): {e}")
 
-        # Priority order: most reliable first
-        all_articles.extend(get_pib_articles())
-        all_articles.extend(get_google_news_rss())   # most reliable, always fresh
-        all_articles.extend(get_hindu_articles())
-        all_articles.extend(get_indian_express_articles())
-        all_articles.extend(get_inshorts_articles())
-        all_articles.extend(get_hindustan_times_articles())
-        all_articles.extend(get_dd_news_articles())
-        # GNews as bonus (may need free API key registration on heavy use)
-        all_articles.extend(get_gnews_articles())
+        # ── Cross-day dedup ───────────────────────────────────────
+        seen_log = _load_seen()
+        seen_log = _purge_old_seen(seen_log)
 
-        # ── De-duplicate by normalised title ──
-        seen = set()
-        unique = []
+        seen_this_run = set()
+        unique        = []
+        skipped_seen  = 0
+
         for art in all_articles:
-            key = re.sub(r'\W+', '', art['title'].lower())[:60]
-            if key and key not in seen:
-                seen.add(key)
-                unique.append(art)
+            key = _norm_title(art['title'])
+            if not key:
+                continue
+            if key in seen_this_run:
+                continue
+            if key in seen_log:
+                skipped_seen += 1
+                continue
+            seen_this_run.add(key)
+            if not art.get('date'):
+                art['date'] = today
+            unique.append(art)
 
-        print(f"\nTotal unique articles scraped today: {len(unique)}")
+        # Mark kept articles as seen
+        for art in unique:
+            seen_log[_norm_title(art['title'])] = today
+        _save_seen(seen_log)
+
+        today_count = sum(1 for a in unique if a['date'] == today)
+        print(f"\nTotal unique articles : {len(unique)}")
+        print(f"  From today  ({today}): {today_count}")
+        print(f"  Older (<=36h)        : {len(unique) - today_count}")
+        print(f"  Skipped (seen before): {skipped_seen}")
+
         return unique
